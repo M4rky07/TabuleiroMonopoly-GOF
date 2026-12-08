@@ -14,7 +14,7 @@ public class Empresa extends Propriedade {
 
     @Override
     protected long calcularAluguel(ContextoDeJogo contexto) {
-        int somaDados = contexto.getSomaDados();
+        int somaDados = contexto.lancarDadosParaAluguel();
         int quantidadeEmpresas = contexto.contarEmpresasDo(getDono());
 
         if (somaDados <= 0) {

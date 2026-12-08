@@ -202,7 +202,7 @@ class CasasTest {
         }
 
         @Override
-        public int getSomaDados() {
+        public int lancarDadosParaAluguel() {
             return 0;
         }
 

@@ -74,6 +74,28 @@ class PropriedadeTest {
     }
 
     @Test
+    void deveUsarNovoLancamentoDosDadosParaCalcularAluguel() {
+        Empresa empresa = new Empresa("Companhia de Energia", 150_000L);
+        Jogador dono = new Jogador("Pedro", "Navio", 1_000_000L);
+        Jogador visitante = new Jogador("Artur", "Carro", 1_000_000L);
+        ContextoFake contexto = new ContextoFake();
+
+        empresa.definirDono(dono);
+
+        // Resultado anterior da movimentação.
+        contexto.somaDadosMovimentacao = 4;
+
+        // Resultado do novo lançamento para calcular o aluguel.
+        contexto.somaDados = 9;
+        contexto.quantidadeEmpresas = 1;
+
+        empresa.aoParar(visitante, contexto);
+
+        assertEquals(36L, contexto.valorCobrado);
+        assertEquals(1, contexto.quantidadeLancamentosAluguel);
+    }
+
+    @Test
     void deveRejeitarSomaDeDadosInvalida() {
         Empresa empresa = new Empresa("Companhia de Energia", 150_000L);
         Jogador dono = new Jogador("Pedro", "Navio", 1_000_000L);
@@ -113,6 +135,8 @@ class PropriedadeTest {
         int quantidadeCobrancas;
 
         int somaDados;
+        int somaDadosMovimentacao;
+        int quantidadeLancamentosAluguel;
         int quantidadeEmpresas;
 
         long valorCobrado;
@@ -149,7 +173,8 @@ class PropriedadeTest {
         }
 
         @Override
-        public int getSomaDados() {
+        public int lancarDadosParaAluguel() {
+            quantidadeLancamentosAluguel++;
             return somaDados;
         }
 

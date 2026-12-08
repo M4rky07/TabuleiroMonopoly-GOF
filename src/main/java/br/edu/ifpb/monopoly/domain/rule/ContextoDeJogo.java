@@ -19,7 +19,7 @@ public interface ContextoDeJogo {
 
     void oferecerCompra(Jogador jogador, Propriedade propriedade);
 
-    int getSomaDados();
+    int lancarDadosParaAluguel();
 
     int contarEmpresasDo(Jogador jogador);
 

@@ -154,6 +154,7 @@ class TerrenoEstabelecimentoTest {
 
         long valorCobrado;
         int somaDados;
+        int quantidadeLancamentosAluguel;
         int quantidadeEmpresas;
 
         @Override
@@ -178,9 +179,10 @@ class TerrenoEstabelecimentoTest {
         }
 
         @Override
-        public int getSomaDados() {
+        public int lancarDadosParaAluguel() {
+            quantidadeLancamentosAluguel++;
             return somaDados;
-        }
+}
 
         @Override
         public int contarEmpresasDo(Jogador jogador) {
