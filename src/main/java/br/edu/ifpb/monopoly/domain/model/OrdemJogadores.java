@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
 
 public class OrdemJogadores {
 
@@ -25,6 +26,10 @@ public class OrdemJogadores {
 
         if (jogadores.stream().anyMatch(jogador -> jogador == null)) {
             throw new IllegalArgumentException("A lista não pode conter jogadores nulos.");
+        }
+
+        if (new HashSet<>(jogadores).size() != jogadores.size()) {
+            throw new IllegalArgumentException("A lista não pode conter jogadores duplicados.");
         }
 
         List<Jogador> participantes = new ArrayList<>(jogadores);

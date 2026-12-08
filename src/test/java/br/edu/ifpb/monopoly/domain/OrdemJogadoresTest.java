@@ -52,6 +52,33 @@ private static class RandomControlado extends Random {
 }
 
 
+    @Test
+    void deveRealizarDesempateApenasEntreJogadoresEmpatados() {
+        Dados dados = new Dados(new RandomControlado(
+                3, 3, // Ana: 8
+                3, 3, // Bruno: 8
+                2, 2, // Carlos: 6
+                4, 4, // Ana: 10 no desempate
+                1, 1, // Bruno: 4 no desempate
+                0, 0, // Bruno: 2 na disputa pela segunda posição
+                2, 2  // Carlos: 6 na disputa pela segunda posição
+        ));
+
+        OrdemJogadores ordemJogadores = new OrdemJogadores(dados);
+
+        Jogador ana = new Jogador("Ana", "Carro", 150000);
+        Jogador bruno = new Jogador("Bruno", "Chapeu", 150000);
+        Jogador carlos = new Jogador("Carlos", "Navio", 150000);
+
+        List<Jogador> ordem = ordemJogadores.definirOrdem(
+                List.of(ana, bruno, carlos)
+        );
+
+        assertEquals(List.of(ana, carlos, bruno), ordem);
+    }
+
+
+
 
     @Test
     void deveRetornarUmaListaImutavel() {
@@ -112,4 +139,20 @@ private static class RandomControlado extends Random {
                 () -> new OrdemJogadores(null)
         );
     }
+
+    @Test
+    void naoDeveAceitarJogadoresDuplicados() {
+        OrdemJogadores ordemJogadores = new OrdemJogadores(new Dados());
+
+        Jogador ana = new Jogador("Ana", "Carro", 150000);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> ordemJogadores.definirOrdem(
+                        List.of(ana, ana)
+                )
+        );
+    }
+
+
 }

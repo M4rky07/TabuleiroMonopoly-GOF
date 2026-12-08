@@ -53,7 +53,7 @@ public class Tabuleiro {
         List<Integer> posicoesAtravessadas = new ArrayList<>();
 
         for (int passo = 1; passo < deslocamento; passo++) {
-            int posicao = (posicaoAtual + passo) % quantidadeCasas;
+            int posicao = (int) (((long) posicaoAtual + passo) % quantidadeCasas);
             posicoesAtravessadas.add(posicao);
         }
 
