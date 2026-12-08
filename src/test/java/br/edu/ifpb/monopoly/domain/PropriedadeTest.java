@@ -82,8 +82,6 @@ class PropriedadeTest {
 
         empresa.definirDono(dono);
 
-        // Resultado anterior da movimentação.
-        contexto.somaDadosMovimentacao = 4;
 
         // Resultado do novo lançamento para calcular o aluguel.
         contexto.somaDados = 9;
@@ -135,7 +133,6 @@ class PropriedadeTest {
         int quantidadeCobrancas;
 
         int somaDados;
-        int somaDadosMovimentacao;
         int quantidadeLancamentosAluguel;
         int quantidadeEmpresas;
 
