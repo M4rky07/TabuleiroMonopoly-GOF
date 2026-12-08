@@ -1,4 +1,8 @@
+
 package br.edu.ifpb.monopoly.domain.board;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Tabuleiro {
 
@@ -39,19 +43,26 @@ public class Tabuleiro {
             throw new IllegalArgumentException("O deslocamento não pode ser negativo.");
         }
 
-        return (posicaoAtual + deslocamento) / quantidadeCasas;
+        return (int) (((long) posicaoAtual + deslocamento) / quantidadeCasas);
     }
 
     public Movimento calcularMovimento(int posicaoAtual, int deslocamento) {
         int destino = calcularDestino(posicaoAtual, deslocamento);
         int voltas = calcularCasasAtravessadas(posicaoAtual, deslocamento);
 
+        List<Integer> posicoesAtravessadas = new ArrayList<>();
+
+        for (int passo = 1; passo < deslocamento; passo++) {
+            int posicao = (int) (((long) posicaoAtual + passo) % quantidadeCasas);
+            posicoesAtravessadas.add(posicao);
+        }
+
         return new Movimento(
                 posicaoAtual,
                 destino,
                 deslocamento,
-                voltas
+                voltas,
+                posicoesAtravessadas
         );
     }
-
 }

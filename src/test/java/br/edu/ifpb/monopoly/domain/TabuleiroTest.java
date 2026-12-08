@@ -1,7 +1,11 @@
+
 package br.edu.ifpb.monopoly.domain;
 
+import br.edu.ifpb.monopoly.domain.board.Movimento;
 import br.edu.ifpb.monopoly.domain.board.Tabuleiro;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -53,6 +57,61 @@ class TabuleiroTest {
         Tabuleiro tabuleiro = new Tabuleiro(40);
 
         assertEquals(2, tabuleiro.calcularCasasAtravessadas(35, 50));
+    }
+
+    @Test
+    void deveCalcularMovimentoSemDeslocamento() {
+        Tabuleiro tabuleiro = new Tabuleiro(40);
+
+        Movimento movimento = tabuleiro.calcularMovimento(10, 0);
+
+        assertEquals(10, movimento.posicaoDestino());
+        assertEquals(0, movimento.voltasCompletas());
+        assertTrue(movimento.posicoesAtravessadas().isEmpty());
+    }
+
+    @Test
+    void deveCalcularMovimentoDeUmaCasa() {
+        Tabuleiro tabuleiro = new Tabuleiro(40);
+
+        Movimento movimento = tabuleiro.calcularMovimento(10, 1);
+
+        assertEquals(11, movimento.posicaoDestino());
+        assertEquals(List.of(), movimento.posicoesAtravessadas());
+    }
+
+    @Test
+    void deveIdentificarPassagemPelaCasaInicial() {
+        Tabuleiro tabuleiro = new Tabuleiro(40);
+
+        Movimento movimento = tabuleiro.calcularMovimento(37, 5);
+
+        assertTrue(movimento.posicoesAtravessadas().contains(0));
+        assertEquals(2, movimento.posicaoDestino());
+    }
+
+    @Test
+    void deveIdentificarChegadaExatamenteNaCasaInicial() {
+        Tabuleiro tabuleiro = new Tabuleiro(40);
+
+        Movimento movimento = tabuleiro.calcularMovimento(35, 5);
+
+        assertEquals(0, movimento.posicaoDestino());
+        assertEquals(1, movimento.voltasCompletas());
+        assertFalse(movimento.posicoesAtravessadas().contains(0));
+    }
+
+    @Test
+    void deveIdentificarMultiplasPassagensPelaCasaInicial() {
+        Tabuleiro tabuleiro = new Tabuleiro(40);
+
+        Movimento movimento = tabuleiro.calcularMovimento(35, 80);
+
+        assertEquals(2, movimento.voltasCompletas());
+        assertEquals(2, movimento.posicoesAtravessadas()
+                .stream()
+                .filter(posicao -> posicao == 0)
+                .count());
     }
 
     @Test
