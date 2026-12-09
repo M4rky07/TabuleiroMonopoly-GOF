@@ -1,19 +1,30 @@
 
 package br.edu.ifpb.monopoly.domain;
 
+import br.edu.ifpb.monopoly.domain.board.Casa;
+import br.edu.ifpb.monopoly.domain.board.CasaDescanso;
 import br.edu.ifpb.monopoly.domain.board.Movimento;
 import br.edu.ifpb.monopoly.domain.board.Tabuleiro;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class MovimentoTest {
 
+    private Tabuleiro criarTabuleiro(int quantidadeCasas) {
+        List<Casa> casas = IntStream.range(0, quantidadeCasas)
+                .mapToObj(posicao -> (Casa) new CasaDescanso("Casa " + posicao))
+                .toList();
+
+        return new Tabuleiro(casas);
+    }
+
     @Test
     void deveCalcularMovimentoCorretamente() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         Movimento movimento = tabuleiro.calcularMovimento(37, 5);
 
@@ -26,7 +37,7 @@ class MovimentoTest {
 
     @Test
     void deveCalcularMovimentoSemCompletarVolta() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         Movimento movimento = tabuleiro.calcularMovimento(10, 5);
 
@@ -38,7 +49,7 @@ class MovimentoTest {
 
     @Test
     void deveIdentificarDuasVoltasCompletas() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         Movimento movimento = tabuleiro.calcularMovimento(35, 50);
 
