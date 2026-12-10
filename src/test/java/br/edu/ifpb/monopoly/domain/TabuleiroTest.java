@@ -3,9 +3,13 @@ package br.edu.ifpb.monopoly.domain;
 
 import br.edu.ifpb.monopoly.domain.board.Movimento;
 import br.edu.ifpb.monopoly.domain.board.Tabuleiro;
+import br.edu.ifpb.monopoly.domain.board.Casa;
+import br.edu.ifpb.monopoly.domain.board.CasaInicio;
+import br.edu.ifpb.monopoly.domain.board.CasaDescanso;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -129,4 +133,59 @@ class TabuleiroTest {
         assertThrows(IllegalArgumentException.class,
                 () -> tabuleiro.calcularDestino(10, -5));
     }
+
+    @Test
+void deveCriarTabuleiroComListaDeCasas() {
+    List<Casa> casas = List.of(
+        new CasaInicio(),
+        new CasaDescanso("Descanso")
+    );
+
+    Tabuleiro tabuleiro = new Tabuleiro(casas);
+
+    assertEquals(2, tabuleiro.getQuantidadeCasas());
+    assertEquals(casas, tabuleiro.getCasas());
+}
+
+@Test
+void deveRetornarCasaPelaPosicao() {
+    CasaInicio inicio = new CasaInicio();
+    CasaDescanso descanso = new CasaDescanso("Descanso");
+
+    Tabuleiro tabuleiro = new Tabuleiro(
+        List.of(inicio, descanso)
+    );
+
+    assertSame(inicio, tabuleiro.getCasa(0));
+    assertSame(descanso, tabuleiro.getCasa(1));
+}
+
+@Test
+void naoDevePermitirPosicaoInvalidaAoConsultarCasa() {
+    Tabuleiro tabuleiro = new Tabuleiro(
+        List.of(new CasaInicio(), new CasaDescanso("Descanso"))
+    );
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> tabuleiro.getCasa(-1)
+    );
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> tabuleiro.getCasa(2)
+    );
+}
+
+@Test
+void naoDevePermitirAlterarListaDeCasasRetornada() {
+    Tabuleiro tabuleiro = new Tabuleiro(
+        List.of(new CasaInicio(), new CasaDescanso("Descanso"))
+    );
+
+    assertThrows(
+        UnsupportedOperationException.class,
+        () -> tabuleiro.getCasas().add(new CasaInicio())
+    );
+}
 }
