@@ -36,6 +36,15 @@ public class Tabuleiro {
         return casas.get(posicao);
     }
 
+
+    public List<Propriedade> getPropriedades() {
+        return casas.stream()
+                .filter(Propriedade.class::isInstance)
+                .map(Propriedade.class::cast)
+                .toList();
+    }
+
+
     public int calcularDestino(int posicaoAtual, int deslocamento) {
         validarMovimento(posicaoAtual, deslocamento);
 
