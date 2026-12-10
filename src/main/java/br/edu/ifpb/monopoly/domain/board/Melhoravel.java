@@ -1,4 +1,3 @@
-
 package br.edu.ifpb.monopoly.domain.board;
 
 import java.util.List;
@@ -9,6 +8,8 @@ import java.util.List;
 public interface Melhoravel {
 
     void adicionarMelhoria(Melhoria melhoria);
+
+    void removerMelhoria(Melhoria melhoria);
 
     List<Melhoria> getMelhorias();
 

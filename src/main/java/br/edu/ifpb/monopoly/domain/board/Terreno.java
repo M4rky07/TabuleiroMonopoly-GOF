@@ -65,4 +65,23 @@ public class Terreno extends Propriedade implements Melhoravel {
             calcularAcrescimoAluguel()
         );
     }
+
+
+    @Override
+    public void removerMelhoria(Melhoria melhoria) {
+        if (melhoria == null) {
+            throw new IllegalArgumentException(
+                "A melhoria não pode ser nula."
+            );
+        }
+
+        if (!melhorias.remove(melhoria)) {
+            throw new IllegalArgumentException(
+                "A melhoria não pertence a este terreno."
+            );
+        }
+}
+
+
+
 }

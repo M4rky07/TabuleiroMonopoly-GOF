@@ -127,6 +127,70 @@ class PropriedadeTest {
         );
     }
 
+
+
+    @Test
+    void deveTransferirPropriedadeParaOutroJogador() {
+        Empresa empresa = new Empresa("Companhia de Energia", 150_000L);
+        Jogador donoOriginal = new Jogador("Pedro", "Navio", 1_000_000L);
+        Jogador novoDono = new Jogador("Artur", "Carro", 1_000_000L);
+
+        empresa.definirDono(donoOriginal);
+        empresa.transferirPara(novoDono);
+
+        assertEquals(novoDono, empresa.getDono());
+        assertFalse(empresa.estaDisponivel());
+    }
+
+    @Test
+    void deveDevolverPropriedadeAoBanco() {
+        Empresa empresa = new Empresa("Companhia de Energia", 150_000L);
+        Jogador dono = new Jogador("Pedro", "Navio", 1_000_000L);
+
+        empresa.definirDono(dono);
+        empresa.devolverAoBanco();
+
+        assertNull(empresa.getDono());
+        assertTrue(empresa.estaDisponivel());
+    }
+
+    @Test
+    void naoDeveTransferirPropriedadeParaDonoNulo() {
+        Empresa empresa = new Empresa("Companhia de Energia", 150_000L);
+        Jogador dono = new Jogador("Pedro", "Navio", 1_000_000L);
+
+        empresa.definirDono(dono);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> empresa.transferirPara(null)
+        );
+
+        assertEquals(dono, empresa.getDono());
+    }
+
+    @Test
+    void naoDeveDevolverPropriedadeQueJaPertenceAoBanco() {
+        Empresa empresa = new Empresa("Companhia de Energia", 150_000L);
+
+        assertThrows(
+            IllegalStateException.class,
+            empresa::devolverAoBanco
+        );
+    }
+
+    @Test
+    void naoDeveTransferirPropriedadeSemDono() {
+        Empresa empresa = new Empresa("Companhia de Energia", 150_000L);
+        Jogador novoDono = new Jogador("Artur", "Carro", 1_000_000L);
+
+        assertThrows(
+            IllegalStateException.class,
+            () -> empresa.transferirPara(novoDono)
+        );
+    }
+
+
     private static class ContextoFake implements ContextoDeJogo {
 
         int quantidadeOfertas;
