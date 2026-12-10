@@ -26,4 +26,24 @@ public interface ContextoDeJogo {
     void enviarParaPrisao(Jogador jogador);
 
     Carta sortearCarta();
+
+        /**
+     * Movimenta o jogador por meio de uma carta,
+     * aceitando deslocamentos positivos ou negativos.
+     */
+    default void moverPorCarta(Jogador jogador, int deslocamento) {
+        throw new UnsupportedOperationException(
+            "Movimentação por carta não implementada neste contexto."
+        );
+    }
+
+    /**
+     * Envia o jogador diretamente para a casa inicial
+     * e concede o bônus correspondente.
+     */
+    default void visitarInicio(Jogador jogador) {
+        throw new UnsupportedOperationException(
+            "Visita ao início não implementada neste contexto."
+        );
+    }
 }
