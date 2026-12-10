@@ -8,6 +8,10 @@ import br.edu.ifpb.monopoly.domain.board.Propriedade;
 import br.edu.ifpb.monopoly.domain.card.Carta;
 import br.edu.ifpb.monopoly.domain.model.Jogador;
 import br.edu.ifpb.monopoly.domain.rule.ContextoDeJogo;
+import br.edu.ifpb.monopoly.domain.board.Melhoria;
+import br.edu.ifpb.monopoly.domain.board.Terreno;
+import br.edu.ifpb.monopoly.domain.board.Empresa;
+import br.edu.ifpb.monopoly.domain.board.Propriedade;
 
 import org.junit.jupiter.api.Test;
 
@@ -73,6 +77,39 @@ class TerrenoEstabelecimentoTest {
         assertThrows(
             IllegalArgumentException.class,
             () -> terreno.adicionarMelhoria(null)
+        );
+    }
+
+    @Test
+    void deveRemoverMelhoriaExistente() {
+        Terreno terreno = new Terreno("Rua Azul", 100_000L, 5_000L);
+        Melhoria casa = new Melhoria("Casa", 20_000L, 2_000L);
+
+        terreno.adicionarMelhoria(casa);
+        terreno.removerMelhoria(casa);
+
+        assertTrue(terreno.getMelhorias().isEmpty());
+        assertEquals(0L, terreno.calcularAcrescimoAluguel());
+    }
+
+    @Test
+    void naoDeveRemoverMelhoriaQueNaoPertenceAoTerreno() {
+        Terreno terreno = new Terreno("Rua Azul", 100_000L, 5_000L);
+        Melhoria casa = new Melhoria("Casa", 20_000L, 2_000L);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> terreno.removerMelhoria(casa)
+        );
+    }
+
+    @Test
+    void naoDeveRemoverMelhoriaNula() {
+        Terreno terreno = new Terreno("Rua Azul", 100_000L, 5_000L);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> terreno.removerMelhoria(null)
         );
     }
 
@@ -148,6 +185,7 @@ class TerrenoEstabelecimentoTest {
             IllegalArgumentException.class,
             () -> new Melhoria("Casa", 20_000L, -1L)
         );
+
     }
 
     private static class ContextoFake implements ContextoDeJogo {
@@ -182,7 +220,7 @@ class TerrenoEstabelecimentoTest {
         public int lancarDadosParaAluguel() {
             quantidadeLancamentosAluguel++;
             return somaDados;
-}
+        }
 
         @Override
         public int contarEmpresasDo(Jogador jogador) {
