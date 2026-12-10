@@ -48,9 +48,13 @@ public class GestorEconomia {
             return 0;
         }
 
-        devedor.debitar(valorPagamento);
-
         Jogador credor = divida.getCredor();
+
+        if (credor != null) {
+            Math.addExact(credor.getSaldo(), valorPagamento);
+        }
+
+        devedor.debitar(valorPagamento);
 
         if (credor != null) {
             credor.creditar(valorPagamento);
@@ -68,6 +72,8 @@ public class GestorEconomia {
             );
         }
 
+        List<Melhoravel> propriedadesComMelhorias = new ArrayList<>();
+        List<List<Melhoria>> melhoriasPorPropriedade = new ArrayList<>();
         long valorArrecadado = 0;
 
         for (Propriedade propriedade : propriedades) {
@@ -85,18 +91,26 @@ public class GestorEconomia {
 
             for (Melhoria melhoria : melhorias) {
                 long valorVenda = melhoria.custo() / 2;
-
-                long novoTotal = Math.addExact(
+                valorArrecadado = Math.addExact(
                     valorArrecadado,
                     valorVenda
                 );
+            }
 
-                if (valorVenda > 0) {
-                    jogador.creditar(valorVenda);
-                }
+            propriedadesComMelhorias.add(melhoravel);
+            melhoriasPorPropriedade.add(melhorias);
+        }
 
+        Math.addExact(jogador.getSaldo(), valorArrecadado);
+
+        if (valorArrecadado > 0) {
+            jogador.creditar(valorArrecadado);
+        }
+
+        for (int i = 0; i < propriedadesComMelhorias.size(); i++) {
+            Melhoravel melhoravel = propriedadesComMelhorias.get(i);
+            for (Melhoria melhoria : melhoriasPorPropriedade.get(i)) {
                 melhoravel.removerMelhoria(melhoria);
-                valorArrecadado = novoTotal;
             }
         }
 

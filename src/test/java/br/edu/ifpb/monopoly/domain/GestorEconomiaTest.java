@@ -64,6 +64,24 @@ class GestorEconomiaTest {
     }
 
     @Test
+    void devePreservarEstadoFinanceiroQuandoCreditoDoCredorEstoura() {
+        Jogador devedor = new Jogador("Pedro", "Carro", 100L);
+        Jogador credor = new Jogador("Arthur", "Navio", Long.MAX_VALUE - 10L);
+        Divida divida = new Divida(devedor, credor, 20L, "Aluguel");
+        GestorEconomia gestor = new GestorEconomia(List.of());
+
+        assertThrows(
+            ArithmeticException.class,
+            () -> gestor.processarPagamento(divida)
+        );
+
+        assertEquals(100L, devedor.getSaldo());
+        assertEquals(Long.MAX_VALUE - 10L, credor.getSaldo());
+        assertEquals(20L, divida.getValorRestante());
+        assertFalse(divida.estaQuitada());
+    }
+
+    @Test
     void naoDeveProcessarPagamentoSemSaldo() {
         Jogador devedor = new Jogador("Pedro", "Carro", 0L);
         Jogador credor = new Jogador("Arthur", "Navio", 50_000L);
@@ -108,6 +126,65 @@ class GestorEconomiaTest {
         assertEquals(35_000L, arrecadado);
         assertEquals(135_000L, jogador.getSaldo());
         assertTrue(terreno.getMelhorias().isEmpty());
+    }
+
+    @Test
+    void devePreservarSaldoEMelhoriasQuandoCreditoTotalEstoura() {
+        Jogador jogador = new Jogador("Pedro", "Carro", Long.MAX_VALUE - 5L);
+        Terreno primeiroTerreno = new Terreno("Rua Azul", 100_000L, 5_000L);
+        Terreno segundoTerreno = new Terreno("Rua Verde", 100_000L, 5_000L);
+        Melhoria primeiraMelhoria = new Melhoria("Casa", 10L, 1L);
+        Melhoria segundaMelhoria = new Melhoria("Hotel", 10L, 1L);
+
+        primeiroTerreno.definirDono(jogador);
+        segundoTerreno.definirDono(jogador);
+        primeiroTerreno.adicionarMelhoria(primeiraMelhoria);
+        segundoTerreno.adicionarMelhoria(segundaMelhoria);
+
+        GestorEconomia gestor = new GestorEconomia(
+            List.of(primeiroTerreno, segundoTerreno)
+        );
+
+        assertThrows(
+            ArithmeticException.class,
+            () -> gestor.venderMelhorias(jogador)
+        );
+
+        assertEquals(Long.MAX_VALUE - 5L, jogador.getSaldo());
+        assertEquals(List.of(primeiraMelhoria), primeiroTerreno.getMelhorias());
+        assertEquals(List.of(segundaMelhoria), segundoTerreno.getMelhorias());
+    }
+
+    @Test
+    void devePreservarSaldoEMelhoriasQuandoSomaDasVendasEstoura() {
+        Jogador jogador = new Jogador("Pedro", "Carro", 100L);
+        Terreno primeiroTerreno = new Terreno("Rua Azul", 100_000L, 5_000L);
+        Terreno segundoTerreno = new Terreno("Rua Verde", 100_000L, 5_000L);
+        Terreno terceiroTerreno = new Terreno("Rua Vermelha", 100_000L, 5_000L);
+        Melhoria primeiraMelhoria = new Melhoria("Casa 1", Long.MAX_VALUE, 1L);
+        Melhoria segundaMelhoria = new Melhoria("Casa 2", Long.MAX_VALUE, 1L);
+        Melhoria terceiraMelhoria = new Melhoria("Casa 3", Long.MAX_VALUE, 1L);
+
+        primeiroTerreno.definirDono(jogador);
+        segundoTerreno.definirDono(jogador);
+        terceiroTerreno.definirDono(jogador);
+        primeiroTerreno.adicionarMelhoria(primeiraMelhoria);
+        segundoTerreno.adicionarMelhoria(segundaMelhoria);
+        terceiroTerreno.adicionarMelhoria(terceiraMelhoria);
+
+        GestorEconomia gestor = new GestorEconomia(
+            List.of(primeiroTerreno, segundoTerreno, terceiroTerreno)
+        );
+
+        assertThrows(
+            ArithmeticException.class,
+            () -> gestor.venderMelhorias(jogador)
+        );
+
+        assertEquals(100L, jogador.getSaldo());
+        assertEquals(List.of(primeiraMelhoria), primeiroTerreno.getMelhorias());
+        assertEquals(List.of(segundaMelhoria), segundoTerreno.getMelhorias());
+        assertEquals(List.of(terceiraMelhoria), terceiroTerreno.getMelhorias());
     }
 
     @Test
