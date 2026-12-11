@@ -15,9 +15,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TabuleiroTest {
 
+        private Tabuleiro criarTabuleiro(int quantidadeCasas) {
+        List<Casa> casas = java.util.stream.IntStream.range(0, quantidadeCasas)
+                .mapToObj(posicao -> (Casa) new CasaDescanso("Casa " + posicao))
+                .toList();
+
+        return new Tabuleiro(casas);
+    }
     @Test
     void deveCriarTabuleiroComQuantidadeDeCasas() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         assertEquals(40, tabuleiro.getQuantidadeCasas());
     }
@@ -28,44 +35,58 @@ class TabuleiroTest {
                 () -> new Tabuleiro(1));
     }
 
+        @Test
+    void naoDeveCriarTabuleiroComListaNula() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Tabuleiro(null));
+    }
+
+    @Test
+    void naoDeveCriarTabuleiroComCasaNula() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Tabuleiro(java.util.Arrays.asList(
+                        new CasaDescanso("Início"), null
+                )));
+    }
+
     @Test
     void deveCalcularDestinoSemCompletarVolta() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         assertEquals(15, tabuleiro.calcularDestino(10, 5));
     }
 
     @Test
     void deveCalcularDestinoAoCompletarVolta() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         assertEquals(2, tabuleiro.calcularDestino(37, 5));
     }
 
     @Test
     void deveCalcularDestinoAoCompletarMaisDeUmaVolta() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         assertEquals(5, tabuleiro.calcularDestino(35, 50));
     }
 
     @Test
     void deveIdentificarUmaVoltaCompleta() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         assertEquals(1, tabuleiro.calcularCasasAtravessadas(35, 10));
     }
 
     @Test
     void deveIdentificarDuasVoltasCompletas() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         assertEquals(2, tabuleiro.calcularCasasAtravessadas(35, 50));
     }
 
     @Test
     void deveCalcularMovimentoSemDeslocamento() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         Movimento movimento = tabuleiro.calcularMovimento(10, 0);
 
@@ -76,7 +97,7 @@ class TabuleiroTest {
 
     @Test
     void deveCalcularMovimentoDeUmaCasa() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         Movimento movimento = tabuleiro.calcularMovimento(10, 1);
 
@@ -86,7 +107,7 @@ class TabuleiroTest {
 
     @Test
     void deveIdentificarPassagemPelaCasaInicial() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         Movimento movimento = tabuleiro.calcularMovimento(37, 5);
 
@@ -96,7 +117,7 @@ class TabuleiroTest {
 
     @Test
     void deveIdentificarChegadaExatamenteNaCasaInicial() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         Movimento movimento = tabuleiro.calcularMovimento(35, 5);
 
@@ -107,7 +128,7 @@ class TabuleiroTest {
 
     @Test
     void deveIdentificarMultiplasPassagensPelaCasaInicial() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         Movimento movimento = tabuleiro.calcularMovimento(35, 80);
 
@@ -120,7 +141,7 @@ class TabuleiroTest {
 
     @Test
     void naoDeveAceitarPosicaoNegativa() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         assertThrows(IllegalArgumentException.class,
                 () -> tabuleiro.calcularDestino(-1, 5));
@@ -128,7 +149,7 @@ class TabuleiroTest {
 
     @Test
     void naoDeveAceitarDeslocamentoNegativo() {
-        Tabuleiro tabuleiro = new Tabuleiro(40);
+        Tabuleiro tabuleiro = criarTabuleiro(40);
 
         assertThrows(IllegalArgumentException.class,
                 () -> tabuleiro.calcularDestino(10, -5));
@@ -188,4 +209,21 @@ void naoDevePermitirAlterarListaDeCasasRetornada() {
         () -> tabuleiro.getCasas().add(new CasaInicio())
     );
 }
+
+    @Test
+    void naoDevePermitirAlterarCasasDoTabuleiro() {
+        List<Casa> casas = new ArrayList<>(
+                List.of(
+                        new CasaDescanso("Início"),
+                        new CasaDescanso("Descanso")
+                )
+        );
+
+        Tabuleiro tabuleiro = new Tabuleiro(casas);
+
+        casas.add(new CasaDescanso("Casa extra"));
+
+        assertEquals(2, tabuleiro.getQuantidadeCasas());
+        assertEquals("Início", tabuleiro.getCasa(0).getNome());
+    }
 }

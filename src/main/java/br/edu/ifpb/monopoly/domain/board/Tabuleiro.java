@@ -69,10 +69,20 @@ public class Tabuleiro {
     }
 
     /**
-     * Retorna uma cópia não modificável das casas.
+     * Retorna uma lista não modificável das casas.
      */
     public List<Casa> getCasas() {
         return casas;
+    }
+
+    /**
+     * Retorna todas as propriedades existentes no tabuleiro.
+     */
+    public List<Propriedade> getPropriedades() {
+        return casas.stream()
+                .filter(Propriedade.class::isInstance)
+                .map(Propriedade.class::cast)
+                .toList();
     }
 
     public int calcularDestino(int posicaoAtual, int deslocamento) {
