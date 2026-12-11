@@ -8,6 +8,7 @@ import br.edu.ifpb.monopoly.domain.card.Carta;
 import br.edu.ifpb.monopoly.domain.model.SituacaoJogador;
 import br.edu.ifpb.monopoly.domain.rule.ContextoDeJogo;
 import br.edu.ifpb.monopoly.application.dto.DecisaoPendente;
+import br.edu.ifpb.monopoly.application.dto.TipoDecisaoPendente;
 import br.edu.ifpb.monopoly.domain.board.Tabuleiro;
 import br.edu.ifpb.monopoly.domain.model.Dados;
 import br.edu.ifpb.monopoly.domain.model.EstadoPartida;
@@ -280,6 +281,59 @@ public void visitarInicio(Jogador jogador) {
 
         estado = EstadoPartida.AGUARDANDO_DECISAO;
     }
+
+public void aceitarCompra() {
+    if (estado != EstadoPartida.AGUARDANDO_DECISAO) {
+        throw new IllegalStateException(
+                "Não existe uma decisão de compra aguardando resposta.");
+    }
+
+    if (decisaoPendente == null
+            || decisaoPendente.tipo()
+                    != TipoDecisaoPendente.COMPRA_PROPRIEDADE) {
+        throw new IllegalStateException(
+                "Não existe uma decisão de compra válida.");
+    }
+
+    Jogador comprador = decisaoPendente.jogador();
+    Propriedade propriedade = decisaoPendente.propriedade();
+
+    if (!propriedade.estaDisponivel()) {
+        throw new IllegalStateException(
+                "A propriedade já possui proprietário.");
+    }
+
+    long preco = propriedade.getPreco();
+
+    if (comprador.getSaldo() < preco) {
+        throw new IllegalStateException(
+                "Saldo insuficiente para comprar a propriedade.");
+    }
+
+    comprador.debitar(preco);
+    propriedade.definirDono(comprador);
+
+    decisaoPendente = null;
+    estado = EstadoPartida.EM_ANDAMENTO;
+}
+
+public void recusarCompra() {
+    if (estado != EstadoPartida.AGUARDANDO_DECISAO) {
+        throw new IllegalStateException(
+                "Não existe uma decisão de compra aguardando resposta.");
+    }
+
+    if (decisaoPendente == null
+            || decisaoPendente.tipo()
+                    != TipoDecisaoPendente.COMPRA_PROPRIEDADE) {
+        throw new IllegalStateException(
+                "Não existe uma decisão de compra válida.");
+    }
+
+    decisaoPendente = null;
+    estado = EstadoPartida.EM_ANDAMENTO;
+}
+
 
     @Override
     public int lancarDadosParaAluguel() {

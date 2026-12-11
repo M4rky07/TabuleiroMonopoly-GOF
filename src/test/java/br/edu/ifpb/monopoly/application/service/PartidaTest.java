@@ -5,6 +5,7 @@ import br.edu.ifpb.monopoly.domain.board.ConfiguracaoTabuleiro;
 import br.edu.ifpb.monopoly.domain.model.Dados;
 import br.edu.ifpb.monopoly.domain.model.EstadoPartida;
 import br.edu.ifpb.monopoly.domain.model.Jogador;
+import br.edu.ifpb.monopoly.domain.board.Propriedade;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -115,6 +116,98 @@ class PartidaTest {
                 new Dados(),
                 new GestorEconomia()
             )
+        );
+    }
+
+        @Test
+    void deveComprarPropriedadeQuandoJogadorAceitarComSaldoSuficiente() {
+        partida.iniciar();
+
+        Jogador comprador = partida.getJogadorAtual().orElseThrow();
+        Propriedade propriedade = partida.getTabuleiro()
+                .getPropriedades().get(0);
+
+        long saldoInicial = comprador.getSaldo();
+        long preco = propriedade.getPreco();
+
+        partida.oferecerCompra(comprador, propriedade);
+        partida.aceitarCompra();
+
+        assertEquals(saldoInicial - preco, comprador.getSaldo());
+        assertEquals(comprador, propriedade.getDono());
+        assertTrue(partida.getDecisaoPendente().isEmpty());
+        assertEquals(EstadoPartida.EM_ANDAMENTO, partida.getEstado());
+        assertEquals(comprador, partida.getJogadorAtual().orElseThrow());
+    }
+
+    @Test
+    void naoDeveComprarPropriedadeQuandoJogadorNaoPossuirSaldoSuficiente() {
+        partida.iniciar();
+
+        Jogador comprador = partida.getJogadorAtual().orElseThrow();
+        Propriedade propriedade = partida.getTabuleiro()
+                .getPropriedades().get(0);
+
+        long preco = propriedade.getPreco();
+
+        comprador.debitar(comprador.getSaldo() - (preco - 1));
+
+        long saldoAntesDaCompra = comprador.getSaldo();
+
+        partida.oferecerCompra(comprador, propriedade);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> partida.aceitarCompra()
+        );
+
+        assertEquals(saldoAntesDaCompra, comprador.getSaldo());
+        assertNull(propriedade.getDono());
+        assertTrue(partida.getDecisaoPendente().isPresent());
+        assertEquals(
+                EstadoPartida.AGUARDANDO_DECISAO,
+                partida.getEstado()
+        );
+        assertEquals(comprador, partida.getJogadorAtual().orElseThrow());
+    }
+
+    @Test
+    void deveRecusarCompraSemAlterarSaldoOuPropriedade() {
+        partida.iniciar();
+
+        Jogador jogador = partida.getJogadorAtual().orElseThrow();
+        Propriedade propriedade = partida.getTabuleiro()
+                .getPropriedades().get(0);
+
+        long saldoInicial = jogador.getSaldo();
+
+        partida.oferecerCompra(jogador, propriedade);
+        partida.recusarCompra();
+
+        assertEquals(saldoInicial, jogador.getSaldo());
+        assertNull(propriedade.getDono());
+        assertTrue(partida.getDecisaoPendente().isEmpty());
+        assertEquals(EstadoPartida.EM_ANDAMENTO, partida.getEstado());
+        assertEquals(jogador, partida.getJogadorAtual().orElseThrow());
+    }
+
+    @Test
+    void naoDeveAceitarCompraQuandoNaoExistirDecisaoPendente() {
+        partida.iniciar();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> partida.aceitarCompra()
+        );
+    }
+
+    @Test
+    void naoDeveRecusarCompraQuandoNaoExistirDecisaoPendente() {
+        partida.iniciar();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> partida.recusarCompra()
         );
     }
 }
