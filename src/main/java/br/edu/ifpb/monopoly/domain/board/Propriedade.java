@@ -53,6 +53,38 @@ public abstract class Propriedade extends Casa {
         dono = novoDono;
     }
 
+    public void transferirPara(Jogador novoDono) {
+    if (novoDono == null) {
+        throw new IllegalArgumentException(
+            "O novo proprietário não pode ser nulo."
+        );
+    }
+
+    if (dono == null) {
+        throw new IllegalStateException(
+            "A propriedade não possui proprietário."
+        );
+    }
+
+    if (dono == novoDono) {
+        throw new IllegalArgumentException(
+            "O novo proprietário já é o proprietário atual."
+        );
+    }
+
+    dono = novoDono;
+}
+
+public void devolverAoBanco() {
+    if (dono == null) {
+        throw new IllegalStateException(
+            "A propriedade já está disponível."
+        );
+    }
+
+    dono = null;
+}
+
     /**
      * Define o comportamento comum quando o jogador para
      * em uma propriedade.

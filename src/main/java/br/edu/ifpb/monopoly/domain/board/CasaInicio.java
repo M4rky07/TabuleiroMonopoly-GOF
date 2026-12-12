@@ -10,7 +10,7 @@ import br.edu.ifpb.monopoly.domain.rule.ContextoDeJogo;
  */
 public class CasaInicio extends Casa {
 
-    private static final long BONUS_POR_VOLTA = 20_000L;
+    public static final long BONUS_POR_VOLTA = 20_000L;
 
     public CasaInicio() {
         super("Início");
