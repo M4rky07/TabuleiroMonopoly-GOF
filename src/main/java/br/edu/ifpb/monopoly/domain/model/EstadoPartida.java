@@ -6,23 +6,13 @@ package br.edu.ifpb.monopoly.domain.model;
  */
 public enum EstadoPartida {
 
-    /**
-     * A partida ainda não foi iniciada.
-     */
     NAO_INICIADA,
 
-    /**
-     * A partida está em andamento.
-     */
     EM_ANDAMENTO,
 
-    /**
-     * A partida está aguardando uma decisão de um jogador.
-     */
     AGUARDANDO_DECISAO,
 
-    /**
-     * A partida foi encerrada.
-     */
+    AGUARDANDO_PAGAMENTO,
+
     ENCERRADA
 }

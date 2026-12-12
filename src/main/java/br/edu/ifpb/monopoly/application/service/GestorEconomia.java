@@ -44,7 +44,21 @@ public class GestorEconomia {
     public void cobrarImposto(Jogador jogador, long valor) {
         validarJogador(jogador);
         validarValor(valor);
-        validarSaldo(jogador, valor);
+
+        if (jogador.getSaldo() < valor) {
+            Divida divida = new Divida(
+                jogador,
+                null,
+                valor,
+                "Pagamento de imposto"
+            );
+
+            throw new PagamentoInsuficienteException(
+                "O jogador " + jogador.getNome()
+                + " não possui saldo suficiente para realizar o pagamento.",
+                divida
+            );
+        }
 
         jogador.debitar(valor);
     }
@@ -64,7 +78,21 @@ public class GestorEconomia {
             );
         }
 
-        validarSaldo(pagador, valor);
+        if (pagador.getSaldo() < valor) {
+            Divida divida = new Divida(
+                pagador,
+                recebedor,
+                valor,
+                "Pagamento de aluguel"
+            );
+
+            throw new PagamentoInsuficienteException(
+                "O jogador " + pagador.getNome()
+                + " não possui saldo suficiente para realizar o pagamento.",
+                divida
+            );
+        }
+
         Math.addExact(recebedor.getSaldo(), valor);
 
         pagador.debitar(valor);
@@ -339,15 +367,6 @@ public class GestorEconomia {
         if (valor <= 0) {
             throw new IllegalArgumentException(
                 "O valor deve ser positivo."
-            );
-        }
-    }
-
-    private void validarSaldo(Jogador jogador, long valor) {
-        if (jogador.getSaldo() < valor) {
-            throw new PagamentoInsuficienteException(
-                "O jogador " + jogador.getNome()
-                + " não possui saldo suficiente para realizar o pagamento."
             );
         }
     }
