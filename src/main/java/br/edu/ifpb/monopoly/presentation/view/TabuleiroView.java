@@ -1,25 +1,15 @@
 package br.edu.ifpb.monopoly.presentation.view;
 
-import br.edu.ifpb.monopoly.application.service.Partida;
-import br.edu.ifpb.monopoly.domain.board.Casa;
-import br.edu.ifpb.monopoly.domain.board.CasaDescanso;
-import br.edu.ifpb.monopoly.domain.board.CasaImposto;
-import br.edu.ifpb.monopoly.domain.board.CasaInicio;
-import br.edu.ifpb.monopoly.domain.board.CasaPrisao;
-import br.edu.ifpb.monopoly.domain.board.CasaSorteReves;
-import br.edu.ifpb.monopoly.domain.board.CasaVisitaPrisao;
-import br.edu.ifpb.monopoly.domain.board.Empresa;
-import br.edu.ifpb.monopoly.domain.board.EstabelecimentoComercial;
-import br.edu.ifpb.monopoly.domain.board.Propriedade;
-import br.edu.ifpb.monopoly.domain.board.Terreno;
-import br.edu.ifpb.monopoly.domain.model.Jogador;
-import br.edu.ifpb.monopoly.domain.model.ResultadoDados;
-import br.edu.ifpb.monopoly.domain.model.EstadoPartida;
+import br.edu.ifpb.monopoly.presentation.TabuleiroApresentacao;
+import br.edu.ifpb.monopoly.presentation.TabuleiroApresentacao.Casa;
+import br.edu.ifpb.monopoly.presentation.TabuleiroApresentacao.Jogador;
+import br.edu.ifpb.monopoly.presentation.TabuleiroApresentacao.TipoCasa;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.BorderPane;
@@ -34,7 +24,6 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 
 public class TabuleiroView extends BorderPane {
 
@@ -46,18 +35,38 @@ public class TabuleiroView extends BorderPane {
     private final NumberFormat formatoMoeda =
         NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
 
-    private final Partida partida;
+    private TabuleiroApresentacao dadosApresentacao;
     private Runnable acaoLancarDados = () -> { };
-    private ResultadoDados resultadoDados;
+    private Runnable acaoAceitarCompra = () -> { };
+    private Runnable acaoRecusarCompra = () -> { };
+    private Runnable acaoResolverDivida = () -> { };
+    private Runnable acaoVenderMelhorias = () -> { };
+    private Runnable acaoDeclararFalencia = () -> { };
+    private boolean aceitarCompraConfigurado;
+    private boolean recusarCompraConfigurado;
+    private boolean resolverDividaConfigurado;
+    private boolean venderMelhoriasConfigurado;
+    private boolean declararFalenciaConfigurado;
+    private String nomeJogadorDecidindo;
+    private String nomePropriedadePendente;
+    private Long precoPropriedadePendente;
+    private String nomeDevedor;
+    private String nomeCredor;
+    private Long valorOriginalDivida;
+    private Long valorRestanteDivida;
+    private String motivoDivida;
     private String mensagemCasaDados = "Casa alcançada pelos dados: —";
     private String mensagemPosicaoFinal = "Posição final após os efeitos: —";
     private String mensagemProximaAcao = "Lance os dados para iniciar sua jogada.";
 
-    public TabuleiroView(Partida partida) {
-        if (partida == null) {
-            throw new IllegalArgumentException("A partida é obrigatória.");
+    public TabuleiroView(TabuleiroApresentacao dados) {
+        if (dados == null) {
+            throw new IllegalArgumentException("Os dados de apresentação são obrigatórios.");
         }
-        this.partida = partida;
+        this.dadosApresentacao = dados;
+        mensagemCasaDados = dados.mensagemCasaDados();
+        mensagemPosicaoFinal = dados.mensagemPosicaoFinal();
+        mensagemProximaAcao = dados.mensagemProximaAcao();
 
         setPadding(new Insets(8));
         setStyle("-fx-background-color: #e8eef2;");
@@ -74,16 +83,84 @@ public class TabuleiroView extends BorderPane {
         atualizar();
     }
 
-    public void apresentarResultado(
-        ResultadoDados resultado,
-        String casaAlcancadaPelosDados,
-        String posicaoFinal,
-        String proximaAcao
-    ) {
-        resultadoDados = resultado;
-        mensagemCasaDados = casaAlcancadaPelosDados;
-        mensagemPosicaoFinal = posicaoFinal;
-        mensagemProximaAcao = proximaAcao;
+    public void configurarAcaoAceitarCompra(Runnable acao) {
+        acaoAceitarCompra = validarAcao(acao);
+        aceitarCompraConfigurado = true;
+        atualizar();
+    }
+
+    public void configurarAcaoRecusarCompra(Runnable acao) {
+        acaoRecusarCompra = validarAcao(acao);
+        recusarCompraConfigurado = true;
+        atualizar();
+    }
+
+    public void configurarAcaoResolverDivida(Runnable acao) {
+        acaoResolverDivida = validarAcao(acao);
+        resolverDividaConfigurado = true;
+        atualizar();
+    }
+
+    public void configurarAcaoVenderMelhorias(Runnable acao) {
+        acaoVenderMelhorias = validarAcao(acao);
+        venderMelhoriasConfigurado = true;
+        atualizar();
+    }
+
+    public void configurarAcaoDeclararFalencia(Runnable acao) {
+        acaoDeclararFalencia = validarAcao(acao);
+        declararFalenciaConfigurado = true;
+        atualizar();
+    }
+
+    private Runnable validarAcao(Runnable acao) {
+        if (acao == null) {
+            throw new IllegalArgumentException("A ação é obrigatória.");
+        }
+        return acao;
+    }
+
+    public void apresentarDecisaoCompra(String nomeJogador, String nomePropriedade, long preco) {
+        nomeJogadorDecidindo = nomeJogador;
+        nomePropriedadePendente = nomePropriedade;
+        precoPropriedadePendente = preco;
+        atualizar();
+    }
+
+    public void apresentarDivida(String nomeDevedor, String nomeCredor, long valorOriginal,
+        long valorRestante, String motivo) {
+        this.nomeDevedor = nomeDevedor;
+        this.nomeCredor = nomeCredor;
+        valorOriginalDivida = valorOriginal;
+        valorRestanteDivida = valorRestante;
+        motivoDivida = motivo;
+        atualizar();
+    }
+
+    public void limparDecisaoCompra() {
+        nomeJogadorDecidindo = null;
+        nomePropriedadePendente = null;
+        precoPropriedadePendente = null;
+        atualizar();
+    }
+
+    public void limparDivida() {
+        nomeDevedor = null;
+        nomeCredor = null;
+        valorOriginalDivida = null;
+        valorRestanteDivida = null;
+        motivoDivida = null;
+        atualizar();
+    }
+
+    public void apresentarEstado(TabuleiroApresentacao dados) {
+        if (dados == null) {
+            throw new IllegalArgumentException("Os dados de apresentação são obrigatórios.");
+        }
+        dadosApresentacao = dados;
+        mensagemCasaDados = dados.mensagemCasaDados();
+        mensagemPosicaoFinal = dados.mensagemPosicaoFinal();
+        mensagemProximaAcao = dados.mensagemProximaAcao();
         atualizar();
     }
 
@@ -92,7 +169,7 @@ public class TabuleiroView extends BorderPane {
         atualizar();
     }
 
-    private void atualizar() {
+    public void atualizar() {
         setCenter(criarGrade());
     }
 
@@ -104,7 +181,7 @@ public class TabuleiroView extends BorderPane {
     }
 
     private GridPane criarGrade() {
-        List<Casa> casas = partida.getTabuleiro().getCasas();
+        List<Casa> casas = dadosApresentacao.casas();
         if (casas.size() != QUANTIDADE_CASAS) {
             throw new IllegalStateException(
                 "A apresentação do tabuleiro espera 24 casas, mas recebeu "
@@ -143,7 +220,7 @@ public class TabuleiroView extends BorderPane {
             );
         }
 
-        VBox painelCentral = criarPainelCentral();
+        ScrollPane painelCentral = criarPainelCentral();
         GridPane.setRowIndex(painelCentral, 1);
         GridPane.setColumnIndex(painelCentral, 1);
         GridPane.setRowSpan(painelCentral, 5);
@@ -180,13 +257,13 @@ public class TabuleiroView extends BorderPane {
         celula.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         celula.setStyle(estiloDaCasa(casa));
 
-        Label posicao = new Label("CASA " + indice + " · " + tipoDaCasa(casa));
+        Label posicao = new Label("CASA " + indice + " · " + tipoDaCasa(casa.tipo()));
         posicao.setWrapText(true);
         posicao.setMaxWidth(Double.MAX_VALUE);
         posicao.setAlignment(Pos.CENTER);
         posicao.setStyle("-fx-font-size: 8px; -fx-font-weight: bold; -fx-text-fill: #52606d;");
 
-        Label nome = new Label(casa.getNome());
+        Label nome = new Label(casa.nome());
         nome.setWrapText(true);
         nome.setMaxWidth(Double.MAX_VALUE);
         nome.setAlignment(Pos.CENTER);
@@ -199,61 +276,56 @@ public class TabuleiroView extends BorderPane {
     }
 
     private String estiloDaCasa(Casa casa) {
-        String cor = casa instanceof Terreno ? "#fff8e7"
-            : casa instanceof EstabelecimentoComercial ? "#e8f5f2"
-            : casa instanceof Empresa ? "#fff0db"
-            : casa instanceof CasaInicio ? "#e5f6eb"
-            : casa instanceof CasaImposto ? "#fde8e7"
-            : casa instanceof CasaPrisao ? "#eee8fb"
-            : casa instanceof CasaSorteReves ? "#e8f1fb"
-            : casa instanceof CasaVisitaPrisao ? "#f1edf8"
-            : casa instanceof CasaDescanso ? "#f5f7fa"
-            : "#edf2f7";
+        String cor = switch (casa.tipo()) {
+            case TERRENO -> "#fff8e7";
+            case ESTABELECIMENTO -> "#e8f5f2";
+            case EMPRESA -> "#fff0db";
+            case INICIO -> "#e5f6eb";
+            case IMPOSTO -> "#fde8e7";
+            case PRISAO -> "#eee8fb";
+            case SORTE_REVES -> "#e8f1fb";
+            case VISITA_PRISAO -> "#f1edf8";
+            case DESCANSO -> "#f5f7fa";
+            case OUTRA -> "#edf2f7";
+        };
         return "-fx-background-color: " + cor
             + "; -fx-background-radius: 5px; -fx-border-color: #cbd5df;"
             + " -fx-border-radius: 5px;";
     }
 
-    private String tipoDaCasa(Casa casa) {
-        if (casa instanceof Terreno) return "Terreno";
-        if (casa instanceof EstabelecimentoComercial) return "Estabelecimento";
-        if (casa instanceof Empresa) return "Empresa";
-        if (casa instanceof CasaImposto) return "Imposto";
-        if (casa instanceof CasaInicio) return "Início";
-        if (casa instanceof CasaPrisao) return "Prisão";
-        if (casa instanceof CasaVisitaPrisao) return "Visita à prisão";
-        if (casa instanceof CasaSorteReves) return "Sorte ou Revés";
-        if (casa instanceof CasaDescanso) return "Descanso";
-        return "Casa";
+    private String tipoDaCasa(TipoCasa tipo) {
+        return switch (tipo) {
+            case TERRENO -> "Terreno";
+            case ESTABELECIMENTO -> "Estabelecimento";
+            case EMPRESA -> "Empresa";
+            case INICIO -> "Início";
+            case IMPOSTO -> "Imposto";
+            case PRISAO -> "Prisão";
+            case VISITA_PRISAO -> "Visita à prisão";
+            case SORTE_REVES -> "Sorte ou Revés";
+            case DESCANSO -> "Descanso";
+            case OUTRA -> "Casa";
+        };
     }
 
     private void adicionarDetalhes(VBox celula, Casa casa) {
         List<String> detalhes = new ArrayList<>();
         List<String> detalhesComplementares = new ArrayList<>();
-        if (casa instanceof CasaImposto imposto) {
-            detalhes.add("Imposto: " + moedaCompacta(imposto.getValorImposto()));
+        if (casa.valorImposto() != null) {
+            detalhes.add("Imposto: " + moedaCompacta(casa.valorImposto()));
         }
 
-        if (casa instanceof Propriedade propriedade) {
-            detalhes.add("Preço: " + moedaCompacta(propriedade.getPreco()));
-            String dono = Optional.ofNullable(propriedade.getDono())
-                .map(Jogador::getNome)
-                .orElse("Disponível");
+        if (casa.preco() != null) {
+            detalhes.add("Preço: " + moedaCompacta(casa.preco()));
+            String dono = casa.dono() == null ? "Disponível" : casa.dono();
             detalhes.add("Dono: " + dono);
         }
 
-        if (casa instanceof Terreno terreno) {
-            detalhesComplementares.add("Aluguel base: " + moedaCompacta(terreno.getAluguelBase()));
-            List<String> melhorias = terreno.getMelhorias().stream()
-                .map(melhoria -> melhoria.nome())
-                .toList();
-            if (!melhorias.isEmpty()) {
-                detalhesComplementares.add("Melhorias: " + String.join(", ", melhorias));
-            }
-        } else if (casa instanceof EstabelecimentoComercial estabelecimento) {
-            detalhesComplementares.add(
-                "Aluguel base: " + moedaCompacta(estabelecimento.getAluguelBase())
-            );
+        if (casa.aluguelBase() != null) {
+            detalhesComplementares.add("Aluguel base: " + moedaCompacta(casa.aluguelBase()));
+        }
+        if (!casa.melhorias().isEmpty()) {
+            detalhesComplementares.add("Melhorias: " + String.join(", ", casa.melhorias()));
         }
 
         if (!detalhes.isEmpty()) {
@@ -271,7 +343,7 @@ public class TabuleiroView extends BorderPane {
     }
 
     private void adicionarJogadores(VBox celula, int indiceCasa) {
-        List<Jogador> jogadores = partida.getJogadores();
+        List<Jogador> jogadores = dadosApresentacao.jogadores();
         FlowPane marcadores = new FlowPane();
         marcadores.setAlignment(Pos.CENTER);
         marcadores.setHgap(3);
@@ -280,7 +352,7 @@ public class TabuleiroView extends BorderPane {
 
         for (int indiceJogador = 0; indiceJogador < jogadores.size(); indiceJogador++) {
             Jogador jogador = jogadores.get(indiceJogador);
-            if (jogador.getPosicao() != indiceCasa) {
+            if (jogador.posicao() != indiceCasa) {
                 continue;
             }
             Label identificacao = new Label(Integer.toString(indiceJogador + 1));
@@ -289,7 +361,7 @@ public class TabuleiroView extends BorderPane {
             identificacao.setPrefSize(15, 15);
             identificacao.setMaxSize(15, 15);
             identificacao.setTooltip(new Tooltip(
-                jogador.getNome() + " · " + jogador.getPersonagem()
+                jogador.nome() + " · " + jogador.personagem()
             ));
             identificacao.setStyle("-fx-background-color: " + corDoJogador(indiceJogador)
                 + "; -fx-background-radius: 8px; -fx-font-size: 8px;"
@@ -303,7 +375,7 @@ public class TabuleiroView extends BorderPane {
         }
     }
 
-    private VBox criarPainelCentral() {
+    private ScrollPane criarPainelCentral() {
         VBox painel = new VBox(4);
         painel.setAlignment(Pos.CENTER);
         painel.setPadding(new Insets(8));
@@ -318,7 +390,7 @@ public class TabuleiroView extends BorderPane {
         HBox destaqueTurno = criarDestaqueJogadorAtual();
 
         Label estado = new Label("Estado: "
-            + partida.getEstado().name().replace('_', ' '));
+            + dadosApresentacao.estado().replace('_', ' '));
         estado.setStyle("-fx-font-size: 10px; -fx-text-fill: #486581;");
 
         Label dados = new Label(textoResultadoDados());
@@ -351,7 +423,7 @@ public class TabuleiroView extends BorderPane {
         VBox participantes = new VBox(4);
         participantes.setFillWidth(true);
         participantes.setMinSize(0, 0);
-        List<Jogador> jogadores = partida.getJogadores();
+        List<Jogador> jogadores = dadosApresentacao.jogadores();
         for (int indice = 0; indice < jogadores.size(); indice++) {
             participantes.getChildren().add(
                 criarCartaoJogador(jogadores.get(indice), indice)
@@ -366,37 +438,107 @@ public class TabuleiroView extends BorderPane {
             casaDados,
             posicaoFinal,
             proximaAcao,
-            lancarDados,
-            participantes
+            lancarDados
         );
+        if (nomeJogadorDecidindo != null) {
+            painel.getChildren().add(criarPainelDecisaoCompra());
+        }
+        if (nomeDevedor != null) {
+            painel.getChildren().add(criarPainelDivida());
+        }
+        painel.getChildren().add(participantes);
+
+        ScrollPane rolagem = new ScrollPane(painel);
+        rolagem.setFitToWidth(true);
+        rolagem.setFitToHeight(false);
+        rolagem.setMinSize(0, 0);
+        rolagem.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        rolagem.setStyle("-fx-background: #f7fafc; -fx-background-color: transparent;"
+            + " -fx-background-radius: 12px; -fx-border-color: transparent;");
+        return rolagem;
+    }
+
+    private VBox criarPainelDecisaoCompra() {
+        VBox painel = criarPainelPendente("Compra pendente");
+        painel.getChildren().add(new Label("Jogador: " + nomeJogadorDecidindo));
+        painel.getChildren().add(new Label("Propriedade: " + nomePropriedadePendente));
+        painel.getChildren().add(new Label("Preço: " + moeda(precoPropriedadePendente)));
+
+        Button aceitar = new Button("Aceitar compra");
+        aceitar.setDisable(!aceitarCompraConfigurado);
+        aceitar.setOnAction(event -> acaoAceitarCompra.run());
+        Button recusar = new Button("Recusar compra");
+        recusar.setDisable(!recusarCompraConfigurado);
+        recusar.setOnAction(event -> acaoRecusarCompra.run());
+        HBox botoes = new HBox(5, aceitar, recusar);
+        botoes.setAlignment(Pos.CENTER);
+        painel.getChildren().add(botoes);
+        return painel;
+    }
+
+    private VBox criarPainelDivida() {
+        VBox painel = criarPainelPendente("Dívida pendente");
+        painel.getChildren().add(new Label("Devedor: " + nomeDevedor));
+        if (nomeCredor != null) {
+            painel.getChildren().add(new Label("Credor: " + nomeCredor));
+        }
+        painel.getChildren().add(new Label("Motivo: " + motivoDivida));
+        painel.getChildren().add(new Label("Valor original: " + moeda(valorOriginalDivida)));
+        painel.getChildren().add(new Label("Valor restante: " + moeda(valorRestanteDivida)));
+
+        Button pagar = new Button("Pagar dívida");
+        pagar.setDisable(!resolverDividaConfigurado);
+        pagar.setOnAction(event -> acaoResolverDivida.run());
+        Button vender = new Button("Vender melhorias");
+        vender.setDisable(!venderMelhoriasConfigurado);
+        vender.setOnAction(event -> acaoVenderMelhorias.run());
+        Button falir = new Button("Declarar falência");
+        falir.setDisable(!declararFalenciaConfigurado);
+        falir.setOnAction(event -> acaoDeclararFalencia.run());
+        FlowPane botoes = new FlowPane(5, 5, pagar, vender, falir);
+        botoes.setAlignment(Pos.CENTER);
+        painel.getChildren().add(botoes);
+        return painel;
+    }
+
+    private VBox criarPainelPendente(String titulo) {
+        VBox painel = new VBox(3);
+        painel.setAlignment(Pos.CENTER);
+        painel.setPadding(new Insets(6));
+        painel.setMaxWidth(Double.MAX_VALUE);
+        painel.setStyle("-fx-background-color: #fff8e7; -fx-background-radius: 8px;"
+            + " -fx-border-color: #d5c89f; -fx-border-radius: 8px;");
+        Label rotulo = new Label(titulo);
+        rotulo.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #17324d;");
+        painel.getChildren().add(rotulo);
         return painel;
     }
 
     private String textoResultadoDados() {
+        TabuleiroApresentacao.ResultadoDados resultadoDados = dadosApresentacao.resultadoDados();
         if (resultadoDados == null) {
             return "Dado 1: —   Dado 2: —   Soma: —";
         }
         return "Dado 1: " + resultadoDados.primeiroDado()
             + "   Dado 2: " + resultadoDados.segundoDado()
-            + "   Soma: " + resultadoDados.getTotal();
+            + "   Soma: " + resultadoDados.total();
     }
 
     private boolean podeLancarDados() {
-        return partida.getEstado() == EstadoPartida.EM_ANDAMENTO
-            && partida.getDecisaoPendente().isEmpty()
-            && partida.getDividaPendente().isEmpty();
+        return dadosApresentacao.podeLancarDados();
     }
 
     private HBox criarDestaqueJogadorAtual() {
-        Optional<Jogador> atual = partida.getJogadorAtual();
+        int indiceAtual = dadosApresentacao.indiceJogadorAtual();
+        Jogador atual = indiceAtual >= 0 && indiceAtual < dadosApresentacao.jogadores().size()
+            ? dadosApresentacao.jogadores().get(indiceAtual) : null;
         Label marcador = new Label("●");
         marcador.setStyle("-fx-font-size: 24px; -fx-text-fill: "
-            + atual.map(jogador -> corDoJogador(partida.getJogadores().indexOf(jogador)))
-                .orElse("#78909c") + ";");
+            + (atual == null ? "#78909c" : corDoJogador(indiceAtual)) + ";");
 
         Label legenda = new Label("JOGADOR ATUAL");
         legenda.setStyle("-fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: #627d98;");
-        Label nome = new Label(atual.map(Jogador::getNome).orElse("Não definido"));
+        Label nome = new Label(atual == null ? "Não definido" : atual.nome());
         nome.setWrapText(true);
         nome.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #17324d;");
         VBox textos = new VBox(2, legenda, nome);
@@ -414,13 +556,13 @@ public class TabuleiroView extends BorderPane {
         marcador.setStyle("-fx-font-size: 20px; -fx-text-fill: "
             + corDoJogador(indice) + ";");
 
-        Label nome = new Label(jogador.getNome());
+        Label nome = new Label(jogador.nome());
         nome.setWrapText(true);
         nome.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #17324d;");
-        Label detalhes = new Label("Personagem: " + jogador.getPersonagem()
-            + "   •   Saldo: " + moeda(jogador.getSaldo())
-            + "\nSituação: " + jogador.getSituacao().name()
-            + "   •   Posição: casa " + jogador.getPosicao());
+        Label detalhes = new Label("Personagem: " + jogador.personagem()
+            + "   •   Saldo: " + moeda(jogador.saldo())
+            + "\nSituação: " + jogador.situacao()
+            + "   •   Posição: casa " + jogador.posicao());
         detalhes.setWrapText(true);
         detalhes.setMaxWidth(Double.MAX_VALUE);
         detalhes.setStyle("-fx-font-size: 10px; -fx-text-fill: #334e68;");
