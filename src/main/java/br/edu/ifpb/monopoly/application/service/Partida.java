@@ -46,6 +46,7 @@ public class Partida implements ContextoDeJogo {
     private DecisaoPendente decisaoPendente;
     private Divida dividaPendente;
     private Jogador vencedor;
+    private String mensagemUltimaCarta = "";
 
     private boolean jogadaExtraPendente;
     private Integer deslocamentoAposPagamentoFianca;
@@ -246,7 +247,8 @@ public class Partida implements ContextoDeJogo {
     }
 
     public ResultadoDados executarJogada() {
-        validarPartidaEmAndamento();
+    validarPartidaEmAndamento();
+    mensagemUltimaCarta = "";
 
         Jogador jogador = getJogadorAtual().orElseThrow(
             () -> new IllegalStateException("Não existe jogador atual.")
@@ -593,15 +595,22 @@ public void recusarCompra() {
     }
 
     @Override
-    public Carta sortearCarta() {
-        if (baralho == null) {
-            throw new IllegalStateException(
-                "Esta partida não possui um baralho configurado."
-            );
-        }
-
-        return baralho.sortearCarta();
+public Carta sortearCarta() {
+    if (baralho == null) {
+        throw new IllegalStateException(
+            "Esta partida não possui um baralho configurado."
+        );
     }
+
+    Carta carta = baralho.sortearCarta();
+    mensagemUltimaCarta = carta.descricao();
+
+    return carta;
+}
+
+    public String getMensagemUltimaCarta() {
+    return mensagemUltimaCarta;
+}
 
     public long resolverDivida() {
         validarDividaPendente();
