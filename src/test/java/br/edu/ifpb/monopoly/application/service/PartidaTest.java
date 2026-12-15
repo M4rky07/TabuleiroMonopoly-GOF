@@ -758,6 +758,13 @@ void deveManterDividaPendenteAteQuitacaoIntegral() {
 
         assertEquals(EstadoPartida.AGUARDANDO_PAGAMENTO, partida.getEstado());
         assertEquals(3, devedor.getPosicao());
+
+        assertEquals(
+            3,
+            partida.getUltimaPosicaoAlcancadaPelosDados(),
+            "O destino previsto pelos dados deve ser registrado mesmo quando "
+                + "o movimento é interrompido por uma dívida."
+        );
         assertSame(devedor, partida.getJogadorAtual().orElseThrow());
         assertEquals(
             30_000L,
@@ -1042,7 +1049,7 @@ void deveManterDividaPendenteAteQuitacaoIntegral() {
 
     @Test
 void devePreservarJogadaExtraAposAceitarCompraDuranteDupla() {
-    Partida partidaControlada = criarPartidaComDados(5, 0, 1, 0, 0, 0);
+    Partida partidaControlada = criarPartidaComDados(0, 0, 1, 0, 0, 0);
     partidaControlada.iniciar();
 
     Jogador jogadorAtual = partidaControlada
@@ -1084,7 +1091,7 @@ void devePreservarJogadaExtraAposAceitarCompraDuranteDupla() {
 
 @Test
 void devePreservarJogadaExtraAposRecusarCompraDuranteDupla() {
-    Partida partidaControlada = criarPartidaComDados(5, 0, 1, 0, 0, 0);
+    Partida partidaControlada = criarPartidaComDados(0, 0, 1, 0, 0, 0);
     partidaControlada.iniciar();
 
     Jogador jogadorAtual = partidaControlada
