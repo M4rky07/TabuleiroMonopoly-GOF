@@ -758,6 +758,13 @@ void deveManterDividaPendenteAteQuitacaoIntegral() {
 
         assertEquals(EstadoPartida.AGUARDANDO_PAGAMENTO, partida.getEstado());
         assertEquals(3, devedor.getPosicao());
+
+        assertEquals(
+            3,
+            partida.getUltimaPosicaoAlcancadaPelosDados(),
+            "O destino previsto pelos dados deve ser registrado mesmo quando "
+                + "o movimento é interrompido por uma dívida."
+        );
         assertSame(devedor, partida.getJogadorAtual().orElseThrow());
         assertEquals(
             30_000L,
@@ -1039,4 +1046,87 @@ void deveManterDividaPendenteAteQuitacaoIntegral() {
             new GestorEconomia()
         );
     }
+
+    @Test
+void devePreservarJogadaExtraAposAceitarCompraDuranteDupla() {
+    Partida partidaControlada = criarPartidaComDados(0, 0, 1, 0, 0, 0);
+    partidaControlada.iniciar();
+
+    Jogador jogadorAtual = partidaControlada
+            .getJogadorAtual()
+            .orElseThrow();
+
+    jogadorAtual.atualizarPosicao(7);
+
+    Propriedade propriedade = (Propriedade)
+            partidaControlada.getTabuleiro().getCasa(9);
+
+    long saldoInicial = jogadorAtual.getSaldo();
+    long preco = propriedade.getPreco();
+
+    partidaControlada.executarJogada();
+
+    assertEquals(9, jogadorAtual.getPosicao());
+    assertEquals(
+            EstadoPartida.AGUARDANDO_DECISAO,
+            partidaControlada.getEstado()
+    );
+
+    partidaControlada.aceitarCompra();
+
+    assertSame(jogadorAtual, propriedade.getDono());
+    assertEquals(saldoInicial - preco, jogadorAtual.getSaldo());
+    assertEquals(
+            EstadoPartida.EM_ANDAMENTO,
+            partidaControlada.getEstado()
+    );
+
+    partidaControlada.avancarTurno();
+
+    assertSame(
+            jogadorAtual,
+            partidaControlada.getJogadorAtual().orElseThrow()
+    );
+}
+
+@Test
+void devePreservarJogadaExtraAposRecusarCompraDuranteDupla() {
+    Partida partidaControlada = criarPartidaComDados(0, 0, 1, 0, 0, 0);
+    partidaControlada.iniciar();
+
+    Jogador jogadorAtual = partidaControlada
+            .getJogadorAtual()
+            .orElseThrow();
+
+    jogadorAtual.atualizarPosicao(7);
+
+    Propriedade propriedade = (Propriedade)
+            partidaControlada.getTabuleiro().getCasa(9);
+
+    long saldoInicial = jogadorAtual.getSaldo();
+
+    partidaControlada.executarJogada();
+
+    assertEquals(9, jogadorAtual.getPosicao());
+    assertEquals(
+            EstadoPartida.AGUARDANDO_DECISAO,
+            partidaControlada.getEstado()
+    );
+
+    partidaControlada.recusarCompra();
+
+    assertNull(propriedade.getDono());
+    assertEquals(saldoInicial, jogadorAtual.getSaldo());
+    assertEquals(
+            EstadoPartida.EM_ANDAMENTO,
+            partidaControlada.getEstado()
+    );
+
+    partidaControlada.avancarTurno();
+
+    assertSame(
+            jogadorAtual,
+            partidaControlada.getJogadorAtual().orElseThrow()
+    );
+}
 }

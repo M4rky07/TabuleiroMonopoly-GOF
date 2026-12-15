@@ -1,52 +1,182 @@
 
 package br.edu.ifpb.monopoly.domain;
 
+import br.edu.ifpb.monopoly.domain.board.Casa;
+import br.edu.ifpb.monopoly.domain.board.CasaDescanso;
+import br.edu.ifpb.monopoly.domain.board.CasaInicio;
 import br.edu.ifpb.monopoly.domain.board.Movimento;
 import br.edu.ifpb.monopoly.domain.board.Tabuleiro;
-import br.edu.ifpb.monopoly.domain.board.Casa;
-import br.edu.ifpb.monopoly.domain.board.CasaInicio;
-import br.edu.ifpb.monopoly.domain.board.CasaDescanso;
+
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class TabuleiroTest {
 
-        private Tabuleiro criarTabuleiro(int quantidadeCasas) {
-        List<Casa> casas = java.util.stream.IntStream.range(0, quantidadeCasas)
-                .mapToObj(posicao -> (Casa) new CasaDescanso("Casa " + posicao))
-                .toList();
+    private Tabuleiro criarTabuleiro(int quantidadeCasas) {
+        List<Casa> casas = java.util.stream.IntStream
+            .range(0, quantidadeCasas)
+            .mapToObj(posicao ->
+                (Casa) new CasaDescanso("Casa " + posicao)
+            )
+            .toList();
 
         return new Tabuleiro(casas);
     }
+
     @Test
     void deveCriarTabuleiroComQuantidadeDeCasas() {
-        Tabuleiro tabuleiro = criarTabuleiro(40);
+        Tabuleiro tabuleiro = new Tabuleiro(40);
 
         assertEquals(40, tabuleiro.getQuantidadeCasas());
     }
 
     @Test
-    void naoDeveCriarTabuleiroComMenosDeDuasCasas() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Tabuleiro(1));
+    void deveCriarTabuleiroComListaDeCasas() {
+        List<Casa> casas = List.of(
+            new CasaInicio(),
+            new CasaDescanso("Descanso")
+        );
+
+        Tabuleiro tabuleiro = new Tabuleiro(casas);
+
+        assertEquals(2, tabuleiro.getQuantidadeCasas());
+        assertEquals(casas, tabuleiro.getCasas());
     }
 
-        @Test
+    @Test
+    void naoDeveCriarTabuleiroComMenosDeDuasCasas() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new Tabuleiro(
+                List.of(new CasaDescanso("Início"))
+            )
+        );
+    }
+
+    @Test
+    void naoDeveCriarTabuleiroComQuantidadeMenorQueDuasCasas() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new Tabuleiro(1)
+        );
+    }
+
+    @Test
     void naoDeveCriarTabuleiroComListaNula() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Tabuleiro(null));
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new Tabuleiro(null)
+        );
     }
 
     @Test
     void naoDeveCriarTabuleiroComCasaNula() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Tabuleiro(java.util.Arrays.asList(
-                        new CasaDescanso("Início"), null
-                )));
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new Tabuleiro(
+                Arrays.asList(
+                    new CasaDescanso("Início"),
+                    null
+                )
+            )
+        );
+    }
+
+    @Test
+    void deveRecuperarCasaPelaPosicao() {
+        Tabuleiro tabuleiro = criarTabuleiro(40);
+
+        assertEquals("Casa 5", tabuleiro.getCasa(5).getNome());
+    }
+
+    @Test
+    void deveRetornarCasaPelaPosicao() {
+        CasaInicio inicio = new CasaInicio();
+        CasaDescanso descanso = new CasaDescanso("Descanso");
+
+        Tabuleiro tabuleiro = new Tabuleiro(
+            List.of(inicio, descanso)
+        );
+
+        assertSame(inicio, tabuleiro.getCasa(0));
+        assertSame(descanso, tabuleiro.getCasa(1));
+    }
+
+    @Test
+    void naoDeveRecuperarCasaEmPosicaoInvalida() {
+        Tabuleiro tabuleiro = criarTabuleiro(40);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> tabuleiro.getCasa(40)
+        );
+    }
+
+    @Test
+    void naoDevePermitirPosicaoInvalidaAoConsultarCasa() {
+        Tabuleiro tabuleiro = new Tabuleiro(
+            List.of(
+                new CasaInicio(),
+                new CasaDescanso("Descanso")
+            )
+        );
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> tabuleiro.getCasa(-1)
+        );
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> tabuleiro.getCasa(2)
+        );
+    }
+
+    @Test
+    void naoDevePermitirConsultarCasasEmTabuleiroSemCasasConfiguradas() {
+        Tabuleiro tabuleiro = new Tabuleiro(40);
+
+        assertThrows(
+            IllegalStateException.class,
+            () -> tabuleiro.getCasa(0)
+        );
+    }
+
+    @Test
+    void naoDevePermitirAlterarListaDeCasasRetornada() {
+        Tabuleiro tabuleiro = new Tabuleiro(
+            List.of(
+                new CasaInicio(),
+                new CasaDescanso("Descanso")
+            )
+        );
+
+        assertThrows(
+            UnsupportedOperationException.class,
+            () -> tabuleiro.getCasas().add(new CasaInicio())
+        );
+    }
+
+    @Test
+    void naoDevePermitirAlterarCasasDoTabuleiro() {
+        List<Casa> casas = new ArrayList<>(
+            List.of(
+                new CasaDescanso("Início"),
+                new CasaDescanso("Descanso")
+            )
+        );
+
+        Tabuleiro tabuleiro = new Tabuleiro(casas);
+
+        casas.add(new CasaDescanso("Casa extra"));
+
+        assertEquals(2, tabuleiro.getQuantidadeCasas());
+        assertEquals("Início", tabuleiro.getCasa(0).getNome());
     }
 
     @Test
@@ -74,14 +204,20 @@ class TabuleiroTest {
     void deveIdentificarUmaVoltaCompleta() {
         Tabuleiro tabuleiro = criarTabuleiro(40);
 
-        assertEquals(1, tabuleiro.calcularCasasAtravessadas(35, 10));
+        assertEquals(
+            1,
+            tabuleiro.calcularCasasAtravessadas(35, 10)
+        );
     }
 
     @Test
     void deveIdentificarDuasVoltasCompletas() {
         Tabuleiro tabuleiro = criarTabuleiro(40);
 
-        assertEquals(2, tabuleiro.calcularCasasAtravessadas(35, 50));
+        assertEquals(
+            2,
+            tabuleiro.calcularCasasAtravessadas(35, 50)
+        );
     }
 
     @Test
@@ -133,97 +269,33 @@ class TabuleiroTest {
         Movimento movimento = tabuleiro.calcularMovimento(35, 80);
 
         assertEquals(2, movimento.voltasCompletas());
-        assertEquals(2, movimento.posicoesAtravessadas()
+
+        assertEquals(
+            2,
+            movimento.posicoesAtravessadas()
                 .stream()
                 .filter(posicao -> posicao == 0)
-                .count());
+                .count()
+        );
     }
 
     @Test
     void naoDeveAceitarPosicaoNegativa() {
         Tabuleiro tabuleiro = criarTabuleiro(40);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> tabuleiro.calcularDestino(-1, 5));
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> tabuleiro.calcularDestino(-1, 5)
+        );
     }
 
     @Test
     void naoDeveAceitarDeslocamentoNegativo() {
         Tabuleiro tabuleiro = criarTabuleiro(40);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> tabuleiro.calcularDestino(10, -5));
-    }
-
-    @Test
-void deveCriarTabuleiroComListaDeCasas() {
-    List<Casa> casas = List.of(
-        new CasaInicio(),
-        new CasaDescanso("Descanso")
-    );
-
-    Tabuleiro tabuleiro = new Tabuleiro(casas);
-
-    assertEquals(2, tabuleiro.getQuantidadeCasas());
-    assertEquals(casas, tabuleiro.getCasas());
-}
-
-@Test
-void deveRetornarCasaPelaPosicao() {
-    CasaInicio inicio = new CasaInicio();
-    CasaDescanso descanso = new CasaDescanso("Descanso");
-
-    Tabuleiro tabuleiro = new Tabuleiro(
-        List.of(inicio, descanso)
-    );
-
-    assertSame(inicio, tabuleiro.getCasa(0));
-    assertSame(descanso, tabuleiro.getCasa(1));
-}
-
-@Test
-void naoDevePermitirPosicaoInvalidaAoConsultarCasa() {
-    Tabuleiro tabuleiro = new Tabuleiro(
-        List.of(new CasaInicio(), new CasaDescanso("Descanso"))
-    );
-
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> tabuleiro.getCasa(-1)
-    );
-
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> tabuleiro.getCasa(2)
-    );
-}
-
-@Test
-void naoDevePermitirAlterarListaDeCasasRetornada() {
-    Tabuleiro tabuleiro = new Tabuleiro(
-        List.of(new CasaInicio(), new CasaDescanso("Descanso"))
-    );
-
-    assertThrows(
-        UnsupportedOperationException.class,
-        () -> tabuleiro.getCasas().add(new CasaInicio())
-    );
-}
-
-    @Test
-    void naoDevePermitirAlterarCasasDoTabuleiro() {
-        List<Casa> casas = new ArrayList<>(
-                List.of(
-                        new CasaDescanso("Início"),
-                        new CasaDescanso("Descanso")
-                )
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> tabuleiro.calcularDestino(10, -5)
         );
-
-        Tabuleiro tabuleiro = new Tabuleiro(casas);
-
-        casas.add(new CasaDescanso("Casa extra"));
-
-        assertEquals(2, tabuleiro.getQuantidadeCasas());
-        assertEquals("Início", tabuleiro.getCasa(0).getNome());
     }
 }

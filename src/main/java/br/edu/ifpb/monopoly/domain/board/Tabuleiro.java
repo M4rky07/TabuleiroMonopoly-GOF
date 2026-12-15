@@ -41,8 +41,8 @@ public class Tabuleiro {
             );
         }
 
-        this.casas = List.copyOf(casas);
         this.quantidadeCasas = casas.size();
+        this.casas = List.copyOf(casas);
     }
 
     public int getQuantidadeCasas() {
@@ -80,16 +80,17 @@ public class Tabuleiro {
      */
     public List<Propriedade> getPropriedades() {
         return casas.stream()
-                .filter(Propriedade.class::isInstance)
-                .map(Propriedade.class::cast)
-                .toList();
+            .filter(Propriedade.class::isInstance)
+            .map(Propriedade.class::cast)
+            .toList();
     }
 
     public int calcularDestino(int posicaoAtual, int deslocamento) {
         validarMovimento(posicaoAtual, deslocamento);
 
-        return (int) (((long) posicaoAtual + deslocamento)
-                % quantidadeCasas);
+        return (int) (
+            ((long) posicaoAtual + deslocamento) % quantidadeCasas
+        );
     }
 
     public int calcularCasasAtravessadas(
@@ -98,8 +99,9 @@ public class Tabuleiro {
     ) {
         validarMovimento(posicaoAtual, deslocamento);
 
-        return (int) (((long) posicaoAtual + deslocamento)
-                / quantidadeCasas);
+        return (int) (
+            ((long) posicaoAtual + deslocamento) / quantidadeCasas
+        );
     }
 
     public Movimento calcularMovimento(
@@ -107,6 +109,7 @@ public class Tabuleiro {
         int deslocamento
     ) {
         int destino = calcularDestino(posicaoAtual, deslocamento);
+
         int voltas = calcularCasasAtravessadas(
             posicaoAtual,
             deslocamento
