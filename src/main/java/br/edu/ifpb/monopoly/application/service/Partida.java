@@ -349,6 +349,9 @@ private void executarMovimento(Jogador jogador, int deslocamento) {
         deslocamento
     );
 
+    // Registra o destino previsto pelo lançamento dos dados.
+    ultimaPosicaoAlcancadaPelosDados = movimento.posicaoDestino();
+
     for (int posicao : movimento.posicoesAtravessadas()) {
         jogador.atualizarPosicao(posicao);
 
@@ -360,8 +363,6 @@ private void executarMovimento(Jogador jogador, int deslocamento) {
     }
 
     jogador.atualizarPosicao(movimento.posicaoDestino());
-
-    ultimaPosicaoAlcancadaPelosDados = movimento.posicaoDestino();
 
     tabuleiro.getCasa(movimento.posicaoDestino())
         .aoParar(jogador, this);

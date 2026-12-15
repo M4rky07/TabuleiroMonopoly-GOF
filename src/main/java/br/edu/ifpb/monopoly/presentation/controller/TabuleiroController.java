@@ -94,10 +94,10 @@ private void lancarDados() {
                 .getCasa(posicaoAlcancada);
 
             mensagemCasaDados =
-                "Casa alcançada pelos dados: " + casaAlcancada.getNome();
+                "Destino previsto pelos dados: " + casaAlcancada.getNome();
         } else {
             mensagemCasaDados =
-                "Casa alcançada pelos dados: não houve deslocamento.";
+                "Destino previsto pelos dados: não houve deslocamento.";
         }
 
         int posicaoFinal = jogadorDaJogada.getPosicao();
