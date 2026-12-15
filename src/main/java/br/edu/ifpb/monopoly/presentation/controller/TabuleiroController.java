@@ -33,6 +33,12 @@ public class TabuleiroController {
     private final TabuleiroView view;
     private ResultadoDados ultimoResultadoDados;
 
+    private String mensagemCasaDados =
+        "Casa alcançada pelos dados: —";
+
+    private String mensagemPosicaoFinal =
+        "Posição final após os efeitos: —";
+
     public TabuleiroController(Stage stage, Partida partida) {
         if (stage == null || partida == null) {
             throw new IllegalArgumentException("Stage e Partida são obrigatórios.");
@@ -62,23 +68,60 @@ public class TabuleiroController {
         view.configurarAcaoDeclararFalencia(this::declararFalencia);
     }
 
-    private void lancarDados() {
-        executarAcao(() -> {
-            if (!podeLancarDados()) {
-                throw new IllegalStateException(
-                    "Não é possível lançar os dados neste momento."
-                );
-            }
 
-            ultimoResultadoDados = partida.executarJogada();
+private void lancarDados() {
+    executarAcao(() -> {
+        if (!podeLancarDados()) {
+            throw new IllegalStateException(
+                "Não é possível lançar os dados neste momento."
+            );
+        }
 
-            if (partida.getEstado() == EstadoPartida.EM_ANDAMENTO
-                && partida.getDecisaoPendente().isEmpty()
-                && partida.getDividaPendente().isEmpty()) {
-                partida.avancarTurno();
-            }
-        });
-    }
+        Jogador jogadorDaJogada = partida.getJogadorAtual()
+            .orElseThrow(
+                () -> new IllegalStateException(
+                    "Não existe jogador atual."
+                )
+            );
+
+        ultimoResultadoDados = partida.executarJogada();
+
+        Integer posicaoAlcancada =
+            partida.getUltimaPosicaoAlcancadaPelosDados();
+
+        if (posicaoAlcancada != null) {
+            Casa casaAlcancada = partida.getTabuleiro()
+                .getCasa(posicaoAlcancada);
+
+            mensagemCasaDados =
+                "Casa alcançada pelos dados: " + casaAlcancada.getNome();
+        } else {
+            mensagemCasaDados =
+                "Casa alcançada pelos dados: não houve deslocamento.";
+        }
+
+        int posicaoFinal = jogadorDaJogada.getPosicao();
+
+        Casa casaFinal = partida.getTabuleiro()
+            .getCasa(posicaoFinal);
+
+        mensagemPosicaoFinal =
+            "Posição final após os efeitos: " + casaFinal.getNome();
+
+        String mensagemCarta = partida.getMensagemUltimaCarta();
+
+        if (mensagemCarta != null && !mensagemCarta.isBlank()) {
+            mensagemPosicaoFinal += " — " + mensagemCarta;
+        }
+
+        if (partida.getEstado() == EstadoPartida.EM_ANDAMENTO
+            && partida.getDecisaoPendente().isEmpty()
+            && partida.getDividaPendente().isEmpty()) {
+            partida.avancarTurno();
+        }
+    });
+}
+
 
     private void aceitarCompra() {
         executarAcao(partida::aceitarCompra);
@@ -183,8 +226,8 @@ public class TabuleiroController {
             partida.getEstado().name(),
             indiceJogadorAtual,
             resultado,
-            "",
-            partida.getMensagemUltimaCarta(),
+            mensagemCasaDados,
+            mensagemPosicaoFinal,
             descreverProximaAcao(),
             podeLancarDados()
         );

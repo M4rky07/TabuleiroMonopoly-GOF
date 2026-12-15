@@ -47,6 +47,7 @@ public class Partida implements ContextoDeJogo {
     private Divida dividaPendente;
     private Jogador vencedor;
     private String mensagemUltimaCarta = "";
+    private Integer ultimaPosicaoAlcancadaPelosDados;
 
     private boolean jogadaExtraPendente;
     private Integer deslocamentoAposPagamentoFianca;
@@ -249,6 +250,7 @@ public class Partida implements ContextoDeJogo {
     public ResultadoDados executarJogada() {
     validarPartidaEmAndamento();
     mensagemUltimaCarta = "";
+    ultimaPosicaoAlcancadaPelosDados = null;
 
         Jogador jogador = getJogadorAtual().orElseThrow(
             () -> new IllegalStateException("Não existe jogador atual.")
@@ -340,26 +342,30 @@ public class Partida implements ContextoDeJogo {
         estado = EstadoPartida.AGUARDANDO_PAGAMENTO;
     }
 
-    private void executarMovimento(Jogador jogador, int deslocamento) {
-        Movimento movimento = tabuleiro.calcularMovimento(
-            jogador.getPosicao(),
-            deslocamento
-        );
 
-        for (int posicao : movimento.posicoesAtravessadas()) {
-            jogador.atualizarPosicao(posicao);
-            tabuleiro.getCasa(posicao).aoPassar(jogador, this);
+private void executarMovimento(Jogador jogador, int deslocamento) {
+    Movimento movimento = tabuleiro.calcularMovimento(
+        jogador.getPosicao(),
+        deslocamento
+    );
 
-            if (estado != EstadoPartida.EM_ANDAMENTO) {
-                return;
-            }
+    for (int posicao : movimento.posicoesAtravessadas()) {
+        jogador.atualizarPosicao(posicao);
+
+        tabuleiro.getCasa(posicao).aoPassar(jogador, this);
+
+        if (estado != EstadoPartida.EM_ANDAMENTO) {
+            return;
         }
-
-        jogador.atualizarPosicao(movimento.posicaoDestino());
-
-        tabuleiro.getCasa(movimento.posicaoDestino())
-            .aoParar(jogador, this);
     }
+
+    jogador.atualizarPosicao(movimento.posicaoDestino());
+
+    ultimaPosicaoAlcancadaPelosDados = movimento.posicaoDestino();
+
+    tabuleiro.getCasa(movimento.posicaoDestino())
+        .aoParar(jogador, this);
+}
 
     public void avancarTurno() {
         validarPartidaEmAndamento();
@@ -610,6 +616,10 @@ public Carta sortearCarta() {
 
     public String getMensagemUltimaCarta() {
     return mensagemUltimaCarta;
+}
+
+    public Integer getUltimaPosicaoAlcancadaPelosDados() {
+    return ultimaPosicaoAlcancadaPelosDados;
 }
 
     public long resolverDivida() {
